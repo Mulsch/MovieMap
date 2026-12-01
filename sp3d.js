@@ -490,7 +490,7 @@ function build3D(){
     const renderer = new T.WebGLRenderer({canvas: cv, antialias: true});
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
     const scene = new T.Scene(); scene.background = new T.Color('#03050a');
-    const cam = new T.PerspectiveCamera(55, 1, 1, 200000);
+    const cam = new T.PerspectiveCamera(55, 1, 1, 260000);
     const light = new T.DirectionalLight(0xffffff, .72); light.position.set(.6, .8, 1); cam.add(light); scene.add(cam);
     scene.add(new T.AmbientLight(0xffffff, .32));
     S3 = {renderer, scene, cam, root: null, items: [], sysLabels: [], glow: glowTex(), hi: new T.SphereGeometry(1, 64, 40), lo: new T.SphereGeometry(1, 28, 18), mode: 'orbit',
@@ -749,7 +749,7 @@ function tick3D(now){
 }
 function goBody3D(it0){ stopTour(); const {S, b} = it0, d = Math.max(8, it0.r*6), has = b[5].length || b[6];
   fly3D(has ? lift3D(it0.pos, d) : it0.pos.clone(), d, () => { S3.follow = {it: it0, off: S3.target.clone().sub(it0.pos)}; if (has){ ctx.setOpener(null); S3.sel = it0; openSpaceBody(S, b); requestAnimationFrame(() => { [document.scrollingElement, document.body, document.querySelector('.ficpage'), $('#fp-3d')].forEach(e => { if (e) e.scrollLeft = 0; }); }); } }, 0, it0); }
-function search3D(q){ const box = $('#sp3-res'); q = norm(q.trim()); if (!q || !S3){ box.innerHTML = ''; box.classList.remove('show'); return; }
+function search3D(q){ const box = $('#sp3-res'); q = norm(q.trim()); if (!q || !S3){ if (S3) S3.res = null; box.innerHTML = ''; box.classList.remove('show'); return; }
   const out = [], seen = new Set();
   for (const it of S3.items){ if (norm(it.b[0]).includes(q)){ out.push({it, t: it.b[0], s: /^(ship|s)$/.test(it.b[4]) ? 'Raumschiff/Station' : it.b[4] === 'comet' ? 'Komet' : 'Himmelskörper', sc: norm(it.b[0]).startsWith(q) ? 0 : 1}); seen.add(it); } }
   for (const it of S3.items) for (const k of it.b[5]){ const [ti, yr] = k.split('|'); if (norm(ti).includes(q)) out.push({it, t: ti + (yr ? ' (' + yr + ')' : ''), s: '→ ' + it.b[0], sc: norm(ti).startsWith(q) ? 2 : 3}); }
@@ -818,8 +818,9 @@ function bind3D(host, cv){
   cv.addEventListener('contextmenu', e => e.preventDefault());
   cv.addEventListener('wheel', e => { e.preventDefault(); stopTour(); S3.fly = null; const f = Math.exp(e.deltaY * .0012); S3.lastInput = performance.now(); if (S3.mode === 'orbit') S3.distT = Math.max(15, Math.min(60000, (S3.distT ?? S3.dist) * f)); else { const dir = new THREE.Vector3(); S3.cam.getWorldDirection(dir); S3.cam.position.addScaledVector(dir, -e.deltaY * 2); } }, {passive: false});
   function panBy(dx, dy){ S3.follow = null; const T = THREE, rgt = new T.Vector3(), upv = new T.Vector3(); rgt.setFromMatrixColumn(S3.cam.matrixWorld, 0); upv.setFromMatrixColumn(S3.cam.matrixWorld, 1); const s = S3.dist * .0011; S3.target.addScaledVector(rgt, -dx*s).addScaledVector(upv, dy*s); }
-  addEventListener('keydown', e => { if (!document.body.classList.contains('fp-3d-on') || /input|textarea/i.test(e.target.tagName)) return; const k = e.key.toLowerCase(); if (['w','a','s','d','q','e',' ','shift','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){ if (S3.mode !== 'fly' && k !== 'shift') setMode3D('fly'); S3.keys.add(k); e.preventDefault(); } });
-  addEventListener('keyup', e => S3 && S3.keys.delete(e.key.toLowerCase()));
+  addEventListener('keydown', e => { const B = document.body.classList; if (!S3 || !B.contains('fp-3d-on') || !B.contains('fic-open') || !e.key || e.ctrlKey || e.metaKey || e.altKey || /input|textarea|select/i.test(e.target.tagName)) return; const k = e.key.toLowerCase(); if (['w','a','s','d','q','e',' ','shift','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){ if (S3.mode !== 'fly' && k !== 'shift') setMode3D('fly'); S3.keys.add(k); e.preventDefault(); } });
+  addEventListener('keyup', e => S3 && e.key && S3.keys.delete(e.key.toLowerCase()));
+  addEventListener('blur', () => { if (S3) S3.keys.clear(); });   /* a key held while the window loses focus must not keep the camera flying */
   addEventListener('resize', () => resize3D());
   document.querySelectorAll('#sp3-mode button').forEach(b => b.onclick = () => setMode3D(b.dataset.m));
   $('#sp3-sys').onchange = e => { const S = SPACE.find(q => q.n === e.target.value); setOnly3D(S || null); };
@@ -842,7 +843,7 @@ function bind3D(host, cv){
 window._sp3 = {focus: it => focus3D(it.S, it.b), go: it => goBody3D(it), get S3(){ return S3; }, fly3D: (...a) => fly3D(...a), makeShip: (...a) => makeShip(...a), SHIPSZ};
 function open3D(){ const host = $('#fp-3d'); host.classList.add('loading');
   load3D().then(() => { host.classList.remove('loading'); if (!S3 || S3.dirty){ const first = !S3; build3D(); S3.dirty = false; if (first){ S3.target.copy(S3.home.target); S3.dist = dist3D0(); if (S3.cam.aspect < 1) S3.ph = .7; } } resize3D(); if (!S3.running){ S3.running = true; S3.last = 0; requestAnimationFrame(tick3D); } })
-    .catch(() => { host.classList.remove('loading'); host.querySelector('.sp3-load').textContent = '3D konnte nicht geladen werden.'; }); }
+    .catch(() => { host.querySelector('.sp3-load').textContent = '3D konnte nicht geladen werden.'; host.classList.add('loading'); }); }   /* the message is only visible while .loading is set */
 
 
 return {open3D, focus3D, markDirty(){ if (S3) S3.dirty = true; }};

@@ -25,6 +25,7 @@ html,body{margin:0;height:100%;background:var(--water);color:var(--ink);font-fam
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 #base{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;display:block}
+#base-fade{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;display:none}
 #map{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:grab;background:transparent}
 .loadnote{position:fixed;left:14px;top:calc(64px + var(--sat));font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 10px;transition:opacity .4s}
 .loadnote.hide{opacity:0;pointer-events:none}
@@ -218,7 +219,7 @@ textarea.f-in{min-height:84px;resize:vertical}
 .city-btn .chev svg{width:16px;height:16px;display:block}
 body.cm-open .city-btn .chev{transform:rotate(180deg)}
 .citymenu{position:fixed;left:12px;top:calc(62px + var(--sat));z-index:25;background:#11151ef7;border:1px solid var(--line);border-radius:16px;padding:6px;min-width:250px;box-shadow:0 14px 40px #000c;backdrop-filter:blur(12px);display:none}
-.citymenu.show{display:block}
+.citymenu.show{display:block;animation:menu-in .16s ease-out both;transform-origin:20px 0}
 .citymenu button{display:flex;align-items:center;gap:12px;width:100%;border:none;background:transparent;border-radius:11px;padding:10px 12px;text-align:left}
 .citymenu button.on{background:#262c3c}
 .citymenu button[data-city=world]{border-bottom:1px solid #222838;border-radius:11px 11px 0 0;margin-bottom:4px}
@@ -240,7 +241,11 @@ body.cm-open .city-btn .chev{transform:rotate(180deg)}
 .play{position:relative}
 /* search */
 .sbox{position:fixed;left:10px;right:10px;top:calc(8px + var(--sat));max-width:560px;margin:0 auto;z-index:30;background:#11151ef7;border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px #000c;backdrop-filter:blur(12px);display:none;flex-direction:column;max-height:calc(100% - 30px - var(--sat))}
-.sbox.show{display:flex}
+.sbox.show{display:flex;animation:menu-in .16s ease-out both;transform-origin:50% 0}
+@keyframes menu-in{0%{opacity:0;transform:translateY(-6px) scale(.98)}100%{opacity:1;transform:none}}
+@keyframes page-in{0%{opacity:0}100%{opacity:1}}
+/* no motion for people who asked their system for less of it (the map animations check the same setting in JS) */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 .s-row{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;border-bottom:1px solid #1d2230}
 .s-row svg{width:18px;height:18px;color:var(--muted);flex:none}
 .s-row input{flex:1;min-width:0;background:transparent;border:none;outline:none;font-size:16px;padding:6px 0}
@@ -282,7 +287,7 @@ body.cm-open .city-btn .chev{transform:rotate(180deg)}
 }
 
 .ficpage{position:fixed;inset:0;z-index:60;background:#0a0e16;display:none;flex-direction:column}
-body.fic-open .ficpage{display:flex}
+body.fic-open .ficpage{display:flex;animation:page-in .22s ease-out both}
 body.fic-open .timeline,body.fic-open .zoom,body.fic-open .fab,body.fic-open .loadnote{display:none}
 .fp-head{padding:calc(12px + var(--sat)) 14px 10px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);background:linear-gradient(#141826,#0a0e16)}
 .fp-head h2{margin:0;font-family:"Bebas Neue",sans-serif;font-weight:400;font-size:min(28px,6.6vw);letter-spacing:.05em;line-height:1;flex:1}
@@ -347,7 +352,7 @@ mark.fp-hl{background:#c084fc44;color:inherit;border-radius:3px}
 .subera button.on em{color:#0a0e16aa}
 .subera button:disabled{opacity:.35}
 .hist{cursor:pointer;touch-action:none;user-select:none}
-.hist div{transition:filter .15s}
+.hist div{transition:background .2s,height .3s,filter .15s}
 .hist div:hover{filter:brightness(1.35)}
 #btn-play{display:none!important}
 #seg-map-mini{display:none;flex:none}
@@ -381,7 +386,7 @@ mark.fp-hl{background:#c084fc44;color:inherit;border-radius:3px}
 .zoom .lay-hidden{display:none}
 #btn-layers{position:relative}#btn-layers .lay-dot{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:#f2b84b;display:none}#btn-layers.mod .lay-dot{display:block}
 .lay-pop{position:fixed;right:62px;z-index:60;width:200px;padding:8px;border-radius:14px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.4);display:none}
-.lay-pop.show{display:block}.lay-pop.fic .lay-row[data-l=bld],.lay-pop.fic .lay-row[data-l=cl],.lay-pop.fic .lay-sep{display:none}.lay-pop{z-index:300}.fp-lay{width:36px;padding:0;display:grid;place-items:center;margin-right:6px;position:relative}.fp-lay svg{width:18px;height:18px}.fp-lay.mod::after{content:'';position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:#f2b84b}
+.lay-pop.show{display:block;animation:menu-in .14s ease-out both;transform-origin:100% 0}.lay-pop.fic .lay-row[data-l=bld],.lay-pop.fic .lay-row[data-l=cl],.lay-pop.fic .lay-sep{display:none}.lay-pop{z-index:300}.fp-lay{width:36px;padding:0;display:grid;place-items:center;margin-right:6px;position:relative}.fp-lay svg{width:18px;height:18px}.fp-lay.mod::after{content:'';position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:#f2b84b}
 .lay-h{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:4px 8px 6px}
 .lay-row{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border:0;background:none;color:inherit;font:inherit;font-size:14px;border-radius:9px;cursor:pointer;text-align:left}
 .lay-row:hover{background:rgba(255,255,255,.06)}
@@ -989,6 +994,7 @@ let view = {s:1, tx:0, ty:0};
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl = u => { u = String(u==null?'':u).trim(); return /^https?:\/\//i.test(u) ? u : ''; };   // links come from user input / imports: never javascript: & co.
 const ICON = {
   plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>',
@@ -1015,7 +1021,7 @@ document.addEventListener('focusout', e => { if (e.target.matches && e.target.ma
 
 /* ---------- markup ---------- */
 $('#app').innerHTML = `
-<canvas id="base"></canvas>
+<canvas id="base"></canvas><canvas id="base-fade"></canvas>
 <svg id="map" xmlns="http://www.w3.org/2000/svg">
   <g id="pins"></g>
 </svg>
@@ -1090,10 +1096,22 @@ const cv = $('#base'), ctx = cv.getContext('2d');
 let DPR = 1;
 function sizeCanvas(){ DPR = Math.min(2.5, devicePixelRatio||1); cv.width = Math.round(innerWidth*DPR); cv.height = Math.round(innerHeight*DPR); }
 sizeCanvas();
+/* soft cross-fade whenever the whole map is replaced (city <-> world): the old picture fades out above the new one */
+const fadeCv = $('#base-fade'); let fadeT = 0;
+function crossfade(){
+  if (REDUCED.matches || !cv.width) return;
+  try {
+    fadeCv.width = cv.width; fadeCv.height = cv.height; fadeCv.getContext('2d').drawImage(cv, 0, 0);
+    fadeCv.style.transition = 'none'; fadeCv.style.opacity = '1'; fadeCv.style.display = 'block';
+    void fadeCv.offsetWidth; fadeCv.style.transition = 'opacity .32s ease-out'; fadeCv.style.opacity = '0';
+    clearTimeout(fadeT); fadeT = setTimeout(() => { fadeCv.style.display = 'none'; fadeCv.width = fadeCv.height = 0; }, 360);
+  } catch(e){ fadeCv.style.display = 'none'; }
+}
 
 /* ---------- view transform ---------- */
 let BOUNDS = CITIES.nyc.bounds;
-function fitView(){
+/* the view that shows the whole map; fitView() jumps there, fitSmooth() glides there */
+function fitTarget(){
   const w = innerWidth, h = innerHeight;
   const topPad = 80, botPad = $('#timeline').offsetHeight + 30;
   const aw = w - 30, ah = h - topPad - botPad;
@@ -1102,18 +1120,17 @@ function fitView(){
     // desktop/landscape: fill the full width, centre on the inhabited band
     // fill the width; north Greenland (Christmas films) to Cape Horn on screen
     s = Math.min((w - 8) / 360, (h - topPad - 24) / (mercY(84) - mercY(-58)));
-    WORLD_FIT = s; view.s = s; view.tx = w/2; view.ty = topPad + 18 - s*(-mercY(84)); return apply();
+    WORLD_FIT = s; return {s, tx: w/2, ty: topPad + 18 - s*(-mercY(84))};
   }
   if (MERC && aw < ah){
     // portrait phone: fill the height with the inhabited band (75°N–48°S), centred on the Atlantic
     s = 0.98 * ah / (mercY(84) - mercY(-48));
-    WORLD_FIT = s; view.s = s; view.tx = w/2 - s*(-25); view.ty = topPad + ah/2 - s*(-(mercY(84)+mercY(-48))/2); return apply();
+    WORLD_FIT = s; return {s, tx: w/2 - s*(-25), ty: topPad + ah/2 - s*(-(mercY(84)+mercY(-48))/2)};
   }
-  view.s = s;
-  view.tx = w/2 - s*(BOUNDS.x0+BOUNDS.x1)/2;
-  view.ty = topPad + ah/2 - s*(BOUNDS.y0+BOUNDS.y1)/2;
-  apply();
+  return {s, tx: w/2 - s*(BOUNDS.x0+BOUNDS.x1)/2, ty: topPad + ah/2 - s*(BOUNDS.y0+BOUNDS.y1)/2};
 }
+function fitView(){ stopAnim(); const t = fitTarget(); view.s = t.s; view.tx = t.tx; view.ty = t.ty; apply(); }
+function fitSmooth(){ const t = fitTarget(), w = innerWidth, h = innerHeight; animView((w/2 - t.tx)/t.s, (h/2 - t.ty)/t.s, t.s, w/2, h/2); }
 const toScreen = (x,y) => [x*view.s+view.tx, y*view.s+view.ty];
 const toWorld = (sx,sy) => [(sx-view.tx)/view.s, (sy-view.ty)/view.s];
 let outAcc = 1, outT = 0, leftAt = 0;
@@ -1121,21 +1138,87 @@ function leaveCity(){
   const c = CITIES[CITY_KEY], cc = Math.cos(c.lat0*Math.PI/180), sx = view.tx, sy = view.ty, sc = view.s;
   outAcc = 1; ptrs.clear(); gesture = null; leftAt = performance.now();
   setCity('world');
-  if (!WORLD_FIT){ const v = {...view}; fitView(); view = v; }
+  if (!WORLD_FIT) fitTarget();
   const ws = Math.max(MINS(), Math.min(80, sc*cc*K*0.5)); const [wx, wy] = proj(c.lat0, c.lon0);
   view.s = ws; view.tx = sx - wx*ws; view.ty = sy - wy*ws; apply(); toast('Weltkarte');
+}
+/* zooming out past the limit: enough of it leaves the city (-> world map) or the planet (-> space) */
+function pushOut(f){
+  clearTimeout(outT); outAcc *= f; outT = setTimeout(()=>outAcc=1, 700);
+  if (CITY_KEY === 'world'){ if (outAcc < 0.5) goSpace(); } else if (outAcc < 0.55) leaveCity();
 }
 function zoomAt(f, sx, sy){
   if (f < 1 && performance.now() - leftAt < 600) return;
   if (performance.now() < wheelBlock){ wheelBlock = performance.now() + 450; return; }
-  if (CITY_KEY === 'world' && f < 1 && view.s <= MINS()*1.001){ clearTimeout(outT); outAcc *= f; outT = setTimeout(()=>outAcc=1, 700); if (outAcc < 0.5) return goSpace(); return; }
-  if (CITY_KEY !== 'world' && f < 1 && view.s <= MINS()*1.001){ clearTimeout(outT); outAcc *= f; outT = setTimeout(()=>outAcc=1, 700); if (outAcc < 0.55) return leaveCity(); return; }
+  stopAnim();
+  if (f < 1 && view.s <= MINS()*1.001) return pushOut(f);
   outAcc = 1;
   const ns = Math.min(MAXS(), Math.max(MINS(), view.s*f)); f = ns/view.s;
   view.tx = sx - (sx-view.tx)*f; view.ty = sy - (sy-view.ty)*f; view.s = ns; apply();
 }
 let raf = 0;
-function apply(){ if(raf) return; raf = requestAnimationFrame(()=>{ raf=0; batch(() => { LAYC = pinLayout(); try { drawBase(); drawPins(); } finally { LAYC = null; } }); checkCityZoom(); }); }
+/* one complete frame: the pin layout is computed once and shared by the base map and the pins */
+function render(){ batch(() => { LAYC = pinLayout(); try { drawBase(); drawPins(); } finally { LAYC = null; } }); }
+function apply(){ if(raf) return; raf = requestAnimationFrame(()=>{ raf=0; render(); checkCityZoom(); }); }
+
+/* ---------- animated view changes (zoom buttons, wheel, double click, fly-to, fit, inertia) ---------- */
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)');
+let anim = null;   // the one running view animation; any new gesture or animation replaces it
+function stopAnim(){ if (anim){ cancelAnimationFrame(anim.raf); anim = null; } }
+/* tick(dt, elapsed) moves the view by one frame and returns true when it is done */
+function runAnim(tick, extra){
+  stopAnim();
+  const a = anim = Object.assign({raf:0}, extra); let t0 = 0, last = 0;
+  const step = t => {
+    if (anim !== a) return;
+    if (!t0) t0 = last = t - 16;
+    const dt = Math.min(50, Math.max(0, t - last)); last = t;
+    const done = tick(dt, t - t0);
+    if (raf){ cancelAnimationFrame(raf); raf = 0; }
+    render();
+    if (anim !== a) return;
+    if (done){ anim = null; if (a.check) checkCityZoom(); } else a.raf = requestAnimationFrame(step);
+  };
+  a.raf = requestAnimationFrame(step);
+}
+/* like zoomAt, but eased: repeated calls (wheel notches, quick taps on +/−) keep extending the same glide */
+function zoomSmooth(f, sx, sy){
+  const now = performance.now();
+  if (REDUCED.matches || now < wheelBlock || (f < 1 && now - leftAt < 600)) return zoomAt(f, sx, sy);
+  const z = anim && anim.zoom, cur = z ? z.target : view.s;
+  if (f < 1 && cur <= MINS()*1.001) return z ? pushOut(f) : zoomAt(f, sx, sy);
+  outAcc = 1;
+  const target = Math.min(MAXS(), Math.max(MINS(), cur*f));
+  if (z){ z.target = target; z.sx = sx; z.sy = sy; return; }
+  const Z = {target, sx, sy};
+  runAnim(dt => {
+    let ns = view.s * Math.pow(Z.target/view.s, 1 - Math.exp(-dt/75));
+    const done = Math.abs(Math.log(Z.target/ns)) < 0.004; if (done) ns = Z.target;
+    const r = ns/view.s; view.tx = Z.sx - (Z.sx-view.tx)*r; view.ty = Z.sy - (Z.sy-view.ty)*r; view.s = ns;
+    return done;
+  }, {zoom: Z, check: true});
+}
+/* fly so that the map point (x,y) ends up at screen position (px1,py1) at scale s1 – the scale changes evenly (logarithmically) */
+function animView(x, y, s1, px1, py1){
+  const s0 = view.s, px0 = x*s0 + view.tx, py0 = y*s0 + view.ty, L = Math.log(s1/s0), dist = Math.hypot(px1-px0, py1-py0);
+  if (REDUCED.matches || (Math.abs(L) < 0.002 && dist < 1)){ stopAnim(); view.s = s1; view.tx = px1 - x*s1; view.ty = py1 - y*s1; if (raf){ cancelAnimationFrame(raf); raf = 0; } render(); return; }
+  const dur = Math.min(900, Math.max(320, 260 + 110*Math.abs(L) + dist*0.3));
+  runAnim((dt, el) => {
+    const k = Math.min(1, el/dur), e = k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k+2, 3)/2;
+    const s = s0*Math.exp(L*e); view.s = s; view.tx = px0 + (px1-px0)*e - x*s; view.ty = py0 + (py1-py0)*e - y*s;
+    return k >= 1;
+  });
+}
+/* keep moving for a moment after a drag is let go (vx, vy in px/ms) */
+function glide(vx, vy){
+  if (REDUCED.matches) return;
+  const TAU = 280;
+  runAnim(dt => {
+    const k = TAU*(1 - Math.exp(-dt/TAU)); view.tx += vx*k; view.ty += vy*k;
+    const d = Math.exp(-dt/TAU); vx *= d; vy *= d;
+    return Math.hypot(vx, vy) < 0.03;
+  }, {check: true});
+}
 /* zooming far enough into a city on the world map opens its detailed map */
 let cityZoomT = 0;
 function checkCityZoom(){
@@ -1168,33 +1251,29 @@ function checkCityZoom(){
   }, 60);
 }
 function flyTo(lat,lon,targetS){
-  const [x,y] = proj(lat,lon); const s0=view.s, s1=Math.min(MAXS(), Math.max((targetS||0)*ZF(), view.s));
+  const [x,y] = proj(lat,lon); const s1=Math.min(MAXS(), Math.max((targetS||0)*ZF(), view.s));
   const w=innerWidth, h=innerHeight, sheetOpen=$('#sheet').classList.contains('show') && innerWidth<900;
-  const cy = sheetOpen ? h*0.28 : h*0.42;
-  const tx0=view.tx, ty0=view.ty, tx1=w/2 - x*s1, ty1=cy - y*s1; const t0=performance.now();
-  (function step(t){ const k=Math.min(1,(t-t0)/450), e=1-Math.pow(1-k,3);
-    view.s=s0+(s1-s0)*e; view.tx=tx0+(tx1-tx0)*e; view.ty=ty0+(ty1-ty0)*e;
-    drawBase(); drawPins();
-    if(k<1) requestAnimationFrame(step); })(t0);
+  animView(x, y, s1, w/2, sheetOpen ? h*0.28 : h*0.42);
 }
 
 /* ---------- drawing ---------- */
 /* ---------- base map (canvas) ---------- */
 const nycLand = GEO.map(b => new Path2D(b.d));
 const GEOM = {
-  nyc: {lands: nycLand, water: null, labels: GEO.map(b => [b.name.toUpperCase(), b.lx, b.ly]),
+  nyc: {lands: nycLand, landBB: GEO.map(b => bboxOf(b.d)), water: null, labels: GEO.map(b => [b.name.toUpperCase(), b.lx, b.ly]),
         regions: GEO.map((b,i) => ({name:b.name, path:nycLand[i], bb:bboxOf(b.d)})),
         park: new Path2D('M'+PARK.map(p=>proj(p[0],p[1]).map(n=>n.toFixed(2)).join(',')).join('L')+'Z')},
   la: null
 };
-let LANDS = [], WATER = null, ALABELS = [], REGIONS = [], PARKFB = null, CLABELS = [], SLABELS = [], MLABELS = [];
-function applyGeom(){ const g = GEOM[CITY_KEY]; LANDS = g ? g.lands : []; WATER = g ? g.water : null; ALABELS = g ? g.labels : []; REGIONS = g ? g.regions : []; PARKFB = g ? g.park : null; CLABELS = g && g.cities ? g.cities : []; SLABELS = g && g.states ? g.states : []; MLABELS = g && g.marine ? g.marine : []; }
+let LANDS = [], LANDBB = null, WATER = null, ALABELS = [], REGIONS = [], PARKFB = null, CLABELS = [], SLABELS = [], MLABELS = [];
+function applyGeom(){ const g = GEOM[CITY_KEY]; LANDS = g ? g.lands : []; LANDBB = g && g.landBB ? g.landBB : null; WATER = g ? g.water : null; ALABELS = g ? g.labels : []; REGIONS = g ? g.regions : []; PARKFB = g ? g.park : null; CLABELS = g && g.cities ? g.cities : []; SLABELS = g && g.states ? g.states : []; MLABELS = g && g.marine ? g.marine : []; }
 function loadGeo(key){
   const c = CITIES[key]; if (!c.geo || GEOM[key]) return;
   fetch(c.geo).then(r => { if(!r.ok) throw 0; return r.json(); }).then(d => {
     const regions = d.regions.map(([n,dd]) => ({name:n, path:new Path2D(dd), bb:bboxOf(dd)}));
-    GEOM[key] = {lands: d.land ? [new Path2D(d.land)] : regions.map(r => r.path), water: d.water ? new Path2D(d.water) : null,
+    GEOM[key] = {lands: d.land ? [new Path2D(d.land)] : regions.map(r => r.path), landBB: d.land ? null : regions.map(r => r.bb), water: d.water ? new Path2D(d.water) : null,
       labels: d.areas.map(([n,x,y,m]) => [n.toUpperCase(), x, y, m||0]), regions, park:null, cities: d.cities || [], states: d.states || [], marine: d.marine || []};
+    BORC.clear();
     if (key === CITY_KEY){ applyGeom(); drawBase(); }
   }).catch(()=>{});
 }
@@ -1245,8 +1324,9 @@ const twCache = new Map();
 function textW(txt, font){ const k = font+'|'+txt; let w = twCache.get(k); if (w==null){ ctx.font = font; w = ctx.measureText(txt).width; twCache.set(k,w); } return w; }
 function drawBase(){
   const s = view.s, W = innerWidth, H = innerHeight;
-  ctx.setTransform(1,0,0,1,0,0); ctx.fillStyle = '#0a0e16'; ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.setTransform(1,0,0,1,0,0); if (!MERC){ ctx.fillStyle = '#0a0e16'; ctx.fillRect(0,0,cv.width,cv.height); }   // the world map paints its own ocean below
   ctx.setTransform(DPR*s,0,0,DPR*s,DPR*view.tx,DPR*view.ty);
+  ctx.lineCap = 'butt'; ctx.lineJoin = 'bevel';   // hairline outlines of land and water; everything after them (streets, text halos) is round
   let yN = 0, yS = 0;
   if (MERC){
     yN = -mercY(90); yS = -mercY(-84);
@@ -1263,10 +1343,13 @@ function drawBase(){
     ctx.strokeStyle = 'rgba(242,184,75,.10)'; ctx.setLineDash([4/s,4/s]); ctx.beginPath(); ctx.moveTo(-180,0); ctx.lineTo(180,0); ctx.stroke(); ctx.setLineDash([]);
     ctx.save(); ctx.beginPath(); ctx.rect(-180, yN, 360, yS-yN); ctx.clip();
   }
-  ctx.fillStyle = '#1a1f2b'; for (const p of LANDS) ctx.fill(p, 'evenodd');
+  // only the land shapes that reach into the screen (matters on the world map: 219 countries)
+  let landVis = LANDS;
+  if (LANDBB){ const vx0 = -view.tx/s, vx1 = (W-view.tx)/s, vy0 = -view.ty/s, vy1 = (H-view.ty)/s; landVis = LANDS.filter((p,i) => { const b = LANDBB[i]; return !b || !(b[2] < vx0 || b[0] > vx1 || b[3] < vy0 || b[1] > vy1); }); }
+  ctx.fillStyle = '#1a1f2b'; for (const p of landVis) ctx.fill(p, 'evenodd');
   ctx.fillStyle = '#1a2a22'; if (NET) ctx.fill(NET.parks); else if (PARKFB) ctx.fill(PARKFB);
   if (WATER){ ctx.fillStyle = '#101b30'; ctx.fill(WATER, 'evenodd'); }
-  ctx.lineWidth = 1/s; ctx.strokeStyle = '#343c52'; for (const p of LANDS) ctx.stroke(p);
+  ctx.lineWidth = 1/s; ctx.strokeStyle = '#343c52'; for (const p of landVis) ctx.stroke(p);
   if (WATER){ ctx.strokeStyle = '#263a5c'; ctx.stroke(WATER); }
   if (MERC){
     ctx.restore();
@@ -1276,6 +1359,7 @@ function drawBase(){
     fade(yS, -mercY(-78)); ctx.fillStyle = 'rgb(8,11,18)'; ctx.fillRect(-400, yS, 800, 400);
 
   }
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   const boxes = [];
   const hit = (x,y,w,h) => { for (const b of boxes) if (x<b[0]+b[2] && x+w>b[0] && y<b[1]+b[3] && y+h>b[1]) return true; boxes.push([x,y,w,h]); return false; };
   const clashes = bx => { for (const b of boxes) if (bx[0]<b[0]+b[2]&&bx[0]+bx[2]>b[0]&&bx[1]<b[1]+b[3]&&bx[1]+bx[3]>b[1]) return true; return false; };
@@ -1309,14 +1393,16 @@ function drawBase(){
     const y0 = Math.floor((-view.ty/s)/TILE)-1, y1 = Math.floor(((H-view.ty)/s)/TILE)+1;
     const vis = [];
     for (let i=x0;i<=x1;i++) for (let j=y0;j<=y1;j++){ const o = NET.tiles.get(i+','+j); if (o) vis.push(o); }
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     for (const [cls, minS, col, wf] of LAYERS){
       if (s < minS) continue;
-      ctx.strokeStyle = col; ctx.lineWidth = wf(s)/s;
-      ctx.globalAlpha = cls===4 ? clamp((s-minS)/1.5, 0, 1) : 1;
+      const lw = wf(s), al = cls===4 ? clamp((s-minS)/1.5, 0, 1) : 1;
+      if (al < 0.12) continue;                                   // side streets that are still (almost) invisible cost the same as visible ones
+      const thin = lw <= 1.6;                                    // round caps/joins are not visible on hairlines, but expensive to draw
+      ctx.lineCap = thin ? 'butt' : 'round'; ctx.lineJoin = thin ? 'bevel' : 'round';
+      ctx.strokeStyle = col; ctx.lineWidth = lw/s; ctx.globalAlpha = al;
       for (const o of vis){ const P = o.p[cls]; if (P) ctx.stroke(P); }
     }
-    ctx.globalAlpha = 1;
+    ctx.globalAlpha = 1; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.setTransform(DPR,0,0,DPR,0,0);
     drawLandmarks(hit);
     // park names
@@ -1459,6 +1545,7 @@ function loadStreets(key){
   const [fa, fb] = CITIES[key].streets;
   const get = f => fetch(f).then(r => { if(!r.ok) throw 0; return r.json(); });
   const pB = get(fb);            // start both downloads at once
+  pB.catch(()=>{});              // its failure is handled in the chain below; without this, a failed first file leaves an unhandled rejection
   noteFor(key, 'Straßennetz lädt …', false);
   get(fa).then(d => { buildNet(d, key); if (key===CITY_KEY) drawBase(); noteFor(key, 'Nebenstraßen laden …'); return pB; })
     .then(d => { buildNet(d, key); st.streets = 'done'; noteFor(key, '', true); if (key===CITY_KEY) drawBase(); })
@@ -1488,8 +1575,12 @@ function pinLayout(){
   for (let i=0;i<np;i++){ const x = Math.floor(pts[i][1]/CL_R), y = Math.floor(pts[i][2]/CL_R); gx[i]=x; gy[i]=y; const k = gk(x,y); const a = grid.get(k); if (a) a.push(i); else grid.set(k,[i]); }
   const near = i => { const out = []; for (let dx=-1;dx<=1;dx++) for (let dy=-1;dy<=1;dy++){ const a = grid.get(gk(gx[i]+dx, gy[i]+dy)); if (a) for (const j of a) out.push(j); } return out; };
   // densest seeds first so clusters form around real hotspots
-  const deg = new Int32Array(np);
-  for (let i=0;i<np;i++){ const ax = pts[i][1], ay = pts[i][2]; let c = 0; for (const j of near(i)) if (Math.abs(ax-pts[j][1])<CL_R && Math.abs(ay-pts[j][2])<CL_R) c++; deg[i] = c; }
+  const deg = new Int32Array(np), X = new Float64Array(np), Y = new Float64Array(np);
+  for (let i=0;i<np;i++){ X[i] = pts[i][1]; Y[i] = pts[i][2]; }
+  for (let i=0;i<np;i++){ const ax = X[i], ay = Y[i]; let c = 0;   // hot loop (every frame while zooming): typed arrays, no temporary lists
+    for (let dx=-1;dx<=1;dx++) for (let dy=-1;dy<=1;dy++){ const a = grid.get(gk(gx[i]+dx, gy[i]+dy)); if (!a) continue;
+      for (let q=0;q<a.length;q++){ const j = a[q]; if (Math.abs(ax-X[j])<CL_R && Math.abs(ay-Y[j])<CL_R) c++; } }
+    deg[i] = c; }
   const order = pts.map((_,i)=>i).sort((a,b)=> deg[b]-deg[a] || (pts[a][0].id < pts[b][0].id ? -1 : 1));
   const rank = new Int32Array(np); order.forEach((i,r) => { rank[i] = r; });
   for (const i of order){
@@ -1575,7 +1666,8 @@ function refreshTimeline0(){
   lastEraKey = ek;
   const counts = ERAS.map(er => ALL().filter(l=>inMap(l) && locEra(l)===er.key).length);
   const max = Math.max(1, ...counts);
-  $('#hist').innerHTML = counts.map((n,i)=>`<div class="${(!allEras && i===eraIdx)?'cur':''}" style="height:${n? 6+20*n/max : 2}px;${allEras&&n?`background:${eraColor(i)}`:''}" title="${ERAS[i].label}: ${n}"></div>`).join('');
+  { const H = $('#hist'); if (H.children.length !== counts.length) H.innerHTML = counts.map(()=>'<div style="height:2px"></div>').join('');
+    counts.forEach((n,i) => { const d = H.children[i]; d.className = (!allEras && i===eraIdx) ? 'cur' : ''; d.style.height = (n ? 6+20*n/max : 2)+'px'; d.style.background = (allEras && n) ? eraColor(i) : ''; d.title = ERAS[i].label+': '+n; }); }
   const n = visible().length;
   $('#era-big').innerHTML = allEras ? `<span class="lbl-long">Alle Jahrzehnte</span><span class="lbl-short">Alle Jahre</span><small>${n} Drehort${n===1?'':'e'} · ${mode==='setting'?'nach Handlungszeit':'nach Erscheinungsjahr'}</small>`
     : `${esc(e.label)}<small>${n} Drehort${n===1?'':'e'} · ${mode==='setting'?'Handlung spielt':'Film erschienen'} ${e.key==='pre1900'?'vor 1900':e.key==='post2030'?'ab 2027':'in den '+e.label}</small>`;
@@ -1606,9 +1698,11 @@ function layoutFab(){ const t = $('#timeline'); $('#fab').style.bottom = t.class
 /* ---------- pointer: pan / pinch / tap ---------- */
 const ptrs = new Map(); let gesture = null;
 svg.addEventListener('pointerdown', e => {
-  svg.setPointerCapture(e.pointerId);
+  if (e.pointerType==='mouse' && e.button!==0) return;   // only the main mouse button pans
+  stopAnim();                                            // a finger on the map stops any running glide / fly-to
+  try { svg.setPointerCapture(e.pointerId); } catch(_){}
   ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
-  if (ptrs.size===1) gesture = {type:'pan', sx:e.clientX, sy:e.clientY, tx:view.tx, ty:view.ty, moved:false, t:performance.now(), target:e.target};
+  if (ptrs.size===1) gesture = {type:'pan', sx:e.clientX, sy:e.clientY, tx:view.tx, ty:view.ty, moved:false, t:performance.now(), target:e.target, tr:[]};
   else if (ptrs.size===2){ const [a,b]=[...ptrs.values()];
     gesture = {type:'pinch', d:Math.hypot(a.x-b.x,a.y-b.y), s:view.s, tx:view.tx, ty:view.ty, cx:(a.x+b.x)/2, cy:(a.y+b.y)/2, moved:true}; }
 });
@@ -1618,7 +1712,8 @@ svg.addEventListener('pointermove', e => {
   if (gesture.type==='pan' && ptrs.size===1){
     const dx=e.clientX-gesture.sx, dy=e.clientY-gesture.sy;
     if (Math.hypot(dx,dy)>6) gesture.moved = true;
-    if (gesture.moved){ view.tx=gesture.tx+dx; view.ty=gesture.ty+dy; apply(); }
+    if (gesture.moved){ view.tx=gesture.tx+dx; view.ty=gesture.ty+dy; apply();
+      if (gesture.tr){ gesture.tr.push([e.clientX, e.clientY, e.timeStamp]); if (gesture.tr.length > 8) gesture.tr.shift(); } }   // event time, not handler time: a slow frame must not distort the speed
   } else if (gesture.type==='pinch' && ptrs.size===2){
     const [a,b]=[...ptrs.values()]; const d=Math.hypot(a.x-b.x,a.y-b.y);
     const raw=gesture.s*d/gesture.d; if (CITY_KEY!=='world' && raw < MINS()*0.55) return leaveCity(); if (CITY_KEY==='world' && raw < MINS()*0.5) return goSpace();
@@ -1630,13 +1725,26 @@ svg.addEventListener('pointermove', e => {
 function endPtr(e){
   if (!ptrs.has(e.pointerId)) return;
   ptrs.delete(e.pointerId);
-  if (gesture && gesture.type==='pan' && !gesture.moved && ptrs.size===0 && performance.now()-gesture.t < 500) onTap(e);
+  if (gesture && gesture.type==='pan' && !gesture.moved && ptrs.size===0 && e.type==='pointerup' && performance.now()-gesture.t < 500) onTap(e);
+  else if (gesture && gesture.type==='pan' && gesture.moved && gesture.tr && ptrs.size===0 && e.type==='pointerup') fling(gesture.tr, e.timeStamp);
   if (ptrs.size===0) gesture=null;
-  else if (ptrs.size===1){ const [p]=[...ptrs.values()]; gesture={type:'pan',sx:p.x,sy:p.y,tx:view.tx,ty:view.ty,moved:true}; }
+  else if (ptrs.size===1){ const [p]=[...ptrs.values()]; gesture={type:'pan',sx:p.x,sy:p.y,tx:view.tx,ty:view.ty,moved:true}; }   // finger left over from a pinch: pans on, but without inertia
 }
-svg.addEventListener('pointerup', endPtr); svg.addEventListener('pointercancel', e=>{ptrs.delete(e.pointerId); if(!ptrs.size) gesture=null;});
-svg.addEventListener('wheel', e => { e.preventDefault(); zoomAt(Math.exp(-e.deltaY*0.0018), e.clientX, e.clientY); }, {passive:false});
-svg.addEventListener('dblclick', e => { e.preventDefault(); zoomAt(2, e.clientX, e.clientY); });
+/* speed of the last ~140 ms of a drag decides whether (and how fast) the map keeps gliding */
+function fling(tr, now){
+  const i = tr.length-1; if (i < 1 || now - tr[i][2] > 70) return;   // the finger rested before lifting
+  let j = i; while (j > 0 && tr[i][2] - tr[j-1][2] <= 140) j--;
+  const dt = tr[i][2] - tr[j][2]; if (dt < 12) return;
+  let vx = (tr[i][0]-tr[j][0])/dt, vy = (tr[i][1]-tr[j][1])/dt; const sp = Math.hypot(vx, vy);
+  if (sp < 0.3) return; if (sp > 3.2){ vx *= 3.2/sp; vy *= 3.2/sp; }
+  glide(vx, vy);
+}
+svg.addEventListener('pointerup', endPtr); svg.addEventListener('pointercancel', endPtr);
+svg.addEventListener('wheel', e => { e.preventDefault();
+  const dy = e.deltaMode===1 ? e.deltaY*33 : e.deltaMode===2 ? e.deltaY*innerHeight : e.deltaY, f = Math.exp(-dy*0.0018);
+  // coarse steps (mouse wheel notches) are eased; fine deltas (trackpad, pinch) are already smooth and applied directly
+  (Math.abs(dy) >= 40 && !e.ctrlKey ? zoomSmooth : zoomAt)(f, e.clientX, e.clientY); }, {passive:false});
+svg.addEventListener('dblclick', e => { e.preventDefault(); zoomSmooth(2, e.clientX, e.clientY); });
 
 function onTap(e){
   if (placing){
@@ -1983,8 +2091,10 @@ function goPlace(o){
 function goLoc(k, id){
   if (k!==CITY_KEY && !(CITY_KEY==='world')) setCity(k, {fit:false});
   const l = ALL().find(x=>x.id===id); if (!l) return;
-  if (isFic(l) && mapMode==='real'){ mapMode='all'; try{localStorage.setItem('nyc-mapmode',mapMode);}catch(e){} applyMapMode(); }
-  if (!allEras && locEra(l)!==ERAS[eraIdx].key){ allEras = true; refreshTimeline(); }
+  let ch = false;
+  if (isFic(l) && mapMode==='real'){ mapMode='all'; try{localStorage.setItem('nyc-mapmode',mapMode);}catch(e){} applyMapMode(); ch = true; }
+  if (!allEras && locEra(l)!==ERAS[eraIdx].key){ allEras = true; ch = true; }
+  if (ch) refreshTimeline();
   openDetail(l.id); flyTo(l.lat, l.lon, 9);
 }
 function filmExtras(film, year){ const key = film+'|'+year, sp = []; SPACE.forEach(S => S.b.forEach(b => { if (b[0] && b[5].includes(key) && bodyVis(b)) sp.push([S, b]); })); return {sp, fic: (FIC_DATA||[]).filter(it => it.film===film && String(it.year)===String(year) && ficKindOk(it))}; }
@@ -2015,7 +2125,7 @@ function openDetail(id){
   const ck = cityOfLoc(l), foreign = CITY_KEY==='world' && ck!=='world';
   selectedId = id;
   const ei = eraIndex(l.era), c = eraColor(ei);
-  const pp = POSTERS[l.film+'|'+l.year], lbu = LBX[l.film+'|'+l.year]; const [dlHtml, dlBind] = detailLinks(l);
+  const pp = POSTERS[l.film+'|'+l.year], lbu = safeUrl(LBX[l.film+'|'+l.year]); const [dlHtml, dlBind] = detailLinks(l);
   openSheet(`
     ${pp?`<a class="poster" href="${esc(lbu||(/sgdb_/.test(pp)?'https://www.steamgriddb.com/':'https://www.themoviedb.org/'))}" target="_blank" rel="noopener" title="${lbu?'Auf Letterboxd öffnen':(/sgdb_/.test(pp)?'Cover: SteamGridDB':'Poster: TMDB')}"><img data-pp="${esc(pp)}" alt="Poster ${esc(l.film)}"><small>${/sgdb_/.test(pp)?'Cover: SteamGridDB':'Poster: TMDB'}</small></a>`:''}
     <h2>${esc(l.film)}</h2>
@@ -2031,7 +2141,7 @@ function openDetail(id){
     ${l.place?`<p class="place">${esc(l.place)}</p>`:''}
     ${dlHtml}
     ${l.scene?`<p class="scene" style="margin-top:12px">${esc(l.scene)}</p>`:''}
-    ${l.link?`<p><a class="ext" href="${esc(l.link)}" target="_blank" rel="noopener">${esc(l.link)}</a></p>`:''}
+    ${l.link?(safeUrl(l.link)?`<p><a class="ext" href="${esc(safeUrl(l.link))}" target="_blank" rel="noopener">${esc(l.link)}</a></p>`:`<p class="small-note">${esc(l.link)}</p>`):''}
     ${foreign ? `<div class="row"><button class="btn primary grow" data-act="city">In der Karte von ${esc(CITIES[ck].title)} öffnen</button></div>` : `<div class="row owner-only">
       <button class="btn grow" data-act="edit">Bearbeiten</button>
       <button class="btn danger" data-act="del">Löschen</button>
@@ -2111,7 +2221,9 @@ function openForm(d){
     if (r.fictional) rec.fictional = true; else rec.real = true;
     if (isFic(rec) && mapMode==='real'){ mapMode='fiction'; try{localStorage.setItem('nyc-mapmode',mapMode);}catch(e){} applyMapMode(); }
     const i = state.locations.findIndex(x=>x.id===rec.id);
-    if (i>=0){ const o = state.locations[i]; ['kind','sub','syear','sapprox','added'].forEach(k => { if (o[k]!=null && rec[k]==null) rec[k] = o[k]; }); }
+    if (i>=0){ const o = state.locations[i];
+      const subFits = (SUBS[rec.era]||[]).some(x => x[0]===o.sub), yearFits = o.syear!=null && (o.era===rec.era || eraOfYear(o.syear)===rec.era);   // a changed era must not keep a plot year / sub-era of the old one
+      ['kind','added'].concat(subFits?['sub']:[], yearFits?['syear','sapprox']:[]).forEach(k => { if (o[k]!=null && rec[k]==null) rec[k] = o[k]; }); }
     else rec.added = localStamp();
     if (i>=0) state.locations[i] = rec; else state.locations.push(rec);
     draft = null; formDraft = null;
@@ -2172,7 +2284,7 @@ function openList(){
   const bind = () => document.querySelectorAll('#lst .sw').forEach(sw => {
     const li = sw.querySelector('.li');
     let x0=0, y0=0, base=0, tx=0, track=false, drag=false, moved=0;
-    li.addEventListener('pointerdown', e => { if (!canWrite || (e.pointerType==='mouse' && e.button!==0)) return; x0=e.clientX; y0=e.clientY; base = openSw===sw ? OPEN : 0; tx=base; track=true; drag=false; moved=0; });
+    li.addEventListener('pointerdown', e => { if (!canWrite || (e.pointerType==='mouse' && e.button!==0) || !state.locations.some(x=>x.id===sw.dataset.id)) return; x0=e.clientX; y0=e.clientY; base = openSw===sw ? OPEN : 0; tx=base; track=true; drag=false; moved=0; });
     li.addEventListener('pointermove', e => {
       if (!track) return; const dx=e.clientX-x0, dy=e.clientY-y0;
       if (!drag){
@@ -2211,10 +2323,21 @@ function openList(){
     $('#imp-go').onclick = () => {
       try {
         const arr = JSON.parse($('#imp-t').value); if (!Array.isArray(arr)) throw 0;
-        let n=0; for (const r of arr){ if(!r || !r.film || !isFinite(r.lat) || !isFinite(r.lon)) continue;
-          const rec = {id:r.id||('l'+Date.now().toString(36)+n), film:String(r.film), year:r.year?+r.year:null, era: ERAS.some(e=>e.key===r.era)?r.era:(eraOfYear(r.year)||'1980'),
-            place:r.place||'', scene:r.scene||'', link:r.link||'', lat:+r.lat, lon:+r.lon}; if (r.fictional) rec.fictional = true;
-          const i = state.locations.findIndex(x=>x.id===rec.id); if(i>=0) state.locations[i]=rec; else state.locations.push(rec); n++; }
+        const num = v => (v==null || v==='' || typeof v==='boolean' || !isFinite(v)) ? null : +v;
+        let n=0; for (const r of arr){ if(!r || !r.film) continue;
+          const lat = num(r.lat), lon = num(r.lon), yr = num(r.year); if (lat==null || lon==null || Math.abs(lat)>90 || Math.abs(lon)>180) continue;
+          let link = String(r.link||'').trim(); if (link && !/^https?:\/\//i.test(link)) link = 'https://' + link;
+          const rec = {id:String(r.id||('l'+Date.now().toString(36)+n)), film:String(r.film), year:yr||null, era: ERAS.some(e=>e.key===r.era)?r.era:(eraOfYear(yr)||'1980'),
+            place:String(r.place||''), scene:String(r.scene||''), link, lat, lon};
+          // everything the export contains comes back in: kind, plot year, sub-era, flags and the "added" stamp
+          if (r.fictional) rec.fictional = true; else if (r.real) rec.real = true;
+          if (r.kind==='game' || r.kind==='series') rec.kind = r.kind;
+          if ((SUBS[rec.era]||[]).some(x => x[0]===r.sub)) rec.sub = r.sub;
+          if (num(r.syear)!=null){ rec.syear = num(r.syear); if (r.sapprox) rec.sapprox = true; }
+          if (r.example) rec.example = true;
+          const i = state.locations.findIndex(x=>x.id===rec.id);
+          const added = (typeof r.added==='string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(r.added)) ? r.added : (i>=0 ? state.locations[i].added : null); if (added) rec.added = added;
+          if(i>=0) state.locations[i]=rec; else state.locations.push(rec); n++; }
         refreshTimeline(); openList(); save(n+' Drehorte importiert');
       } catch(e){ $('#imp-err').textContent='Das ist kein gültiges JSON-Array.'; }
     };
@@ -2225,7 +2348,7 @@ function openList(){
 let artifactP = null;
 function getArtifact(){ if (!artifactP) artifactP = (window.claude && typeof window.claude.use==='function') ? window.claude.use('artifact').catch(()=>null) : Promise.resolve(null); return artifactP; }
 setTimeout(getArtifact, 0);
-let saveTimer = null, readOnly = false;
+let readOnly = false; const saveTimers = {};
 const HAS_RUNTIME = !!(window.claude && typeof window.claude.use === 'function');
 let canWrite = !HAS_RUNTIME;            // outside claude.ai (local preview) everything stays editable
 document.body.classList.toggle('readonly', !canWrite);
@@ -2267,8 +2390,8 @@ function save(msg){
   const key = CITY_KEY, dbDoc = STORE[key].dbDoc;
   try { localStorage.setItem(LSK[key], JSON.stringify(state)); } catch(e){}
   if (!canWrite){ toast(msg + ' (nur in diesem Browser)'); return; }
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(async () => {
+  clearTimeout(saveTimers[key]);
+  saveTimers[key] = setTimeout(async () => {
     if (dbDoc){
       const body = JSON.parse(JSON.stringify(STORE[key].state));
       writeChain = writeChain.then(() => dbDoc.set(body)).then(() => toast(msg))
@@ -2313,6 +2436,7 @@ function applyCityVars(key){
 function setCity(key, opts){
   opts = opts || {};
   if (key === CITY_KEY) return;
+  stopAnim(); crossfade();
   STORE[CITY_KEY].state = state; STORE[CITY_KEY].view = {...view};
   stopPlay(); closeSheet(); closeCityMenu();
   CITY_KEY = key; state = STORE[key].state; mode = state.mode || 'setting';
@@ -2411,7 +2535,7 @@ function openFicPage(){
 function closeFicPage(){ document.body.classList.remove('fic-open'); try { localStorage.setItem('filmkarte-page','map'); } catch(e){} }
 function openFicFilm(it){
   if (!it) return;
-  const k = it.film+'|'+it.year, pp = POSTERS[k], lbu = LBX[k];
+  const k = it.film+'|'+it.year, pp = POSTERS[k], lbu = safeUrl(LBX[k]);
   const cat = FIC_CATS.find(c=>c[0]===it.cat) || (it.cat==='realm' ? ['', 'Realm & Dimension', '#b07ae0'] : ['', 'Fiktive Welt', '#c084fc']);
   const back = (curOpener && sheetKind===curOpener.kind && $('#sheet').classList.contains('show')) ? {...curOpener} : null;
   const fPins = allLocsOf({id: null, film: it.film, year: it.year}), fEx = filmExtras(it.film, it.year), nMore = fPins.length + fEx.sp.length + fEx.fic.filter(x => x !== it).length;
@@ -2524,7 +2648,7 @@ function openLayPop(btn, fic){ const p = $('#lay-pop'); const r = btn.getBoundin
   p.classList.toggle('show'); syncLayers(); }
 $('#btn-layers').onclick = e => { e.stopPropagation(); openLayPop($('#btn-layers'), false); };
 $('#fp-lay').onclick = e => { e.stopPropagation(); openLayPop($('#fp-lay'), true); };
-function kindsChanged(){ if (FIC_DATA) renderFic(); if (spaceBuilt) buildSpace(); if (SP3){ SP3.markDirty(); if (ficView==='space3d') open3D(); } $('#fp-lay').classList.toggle('mod', !(showFilms && showSeries && showGames)); }
+function kindsChanged(){ if (FIC_DATA) renderFic(); if (spaceBuilt) buildSpace(); if (SP3){ SP3.markDirty(); if (ficView==='space3d' && document.body.classList.contains('fic-open')) open3D(); } $('#fp-lay').classList.toggle('mod', !(showFilms && showSeries && showGames)); }
 document.querySelectorAll('#lay-pop .lay-row').forEach(r => r.onclick = e => { e.stopPropagation(); const l = r.dataset.l;
   if (l==='films'){ showFilms = !showFilms; try { localStorage.setItem('filmkarte-films', showFilms?'on':'off'); } catch(e){} refreshTimeline(); apply(); toast(showFilms ? 'Filme eingeblendet' : 'Filme ausgeblendet'); }
   else $('#btn-'+({series:'series',games:'game',bld:'bld',cl:'cl'})[l]).click();
@@ -2539,17 +2663,18 @@ $('#btn-cl').onclick = () => { useClusters = !useClusters; try { localStorage.se
 syncCl();
 $('#btn-reset').onclick = () => {
   stopPlay(); closeSheet(); closeSearch && closeSearch();
-  allEras = true; subEra = null; eraIdx = 9; mode = 'setting'; if (state) state.mode = 'setting';
+  allEras = true; subEra = null; eraIdx = 9;
   mapMode = 'all'; try { localStorage.setItem('nyc-mapmode','all'); } catch(e){} applyMapMode();
   useClusters = true; showBld = true; showFilms = true; showGames = true; showSeries = true; try { localStorage.setItem('filmkarte-films','on'); localStorage.setItem('filmkarte-cluster','on'); localStorage.setItem('filmkarte-bld','on'); localStorage.setItem('filmkarte-games','on'); localStorage.setItem('filmkarte-series','on'); } catch(e){} syncCl(); syncBld(); syncKinds(); syncLayers(); kindsChanged();
   if (CITY_KEY !== 'world') setCity('world', {fit:true}); else fitView();
+  mode = 'setting'; if (state) state.mode = 'setting';   // after the switch – setCity() takes the mode from the map it opens
   refreshTimeline(); drawBase(); apply(); toast('Ansicht zurückgesetzt');
 };
 $('#btn-stats').onclick = () => sheetKind==='stats' ? closeSheet() : (closeSearch(), openStats());
 $('#fab').onclick = () => { selectedId=null; startPlacing((lat,lon)=>{ draft={lat,lon}; openForm({film:'',year:'',era:allEras?'1980':ERAS[eraIdx].key,place:'',scene:'',link:'',lat,lon}); }); };
-$('#z-in').onclick = () => zoomAt(1.6, innerWidth/2, innerHeight/2);
-$('#z-out').onclick = () => zoomAt(1/1.6, innerWidth/2, innerHeight/2);
-$('#z-fit').onclick = fitView;
+$('#z-in').onclick = () => zoomSmooth(1.6, innerWidth/2, innerHeight/2);
+$('#z-out').onclick = () => zoomSmooth(1/1.6, innerWidth/2, innerHeight/2);
+$('#z-fit').onclick = fitSmooth;
 addEventListener('keydown', e => { if (e.key==='Escape' && $('#sbox').classList.contains('show')){ closeSearch(); return; } if (e.key==='Escape'){ if (placing){ $('#cancel-place').click(); } else closeSheet(); } });
 let lastW = innerWidth;
 addEventListener('resize', () => { sizeCanvas(); layoutFab(); if (Math.abs(innerWidth-lastW)>80){ lastW=innerWidth; fitView(); } else apply(); });
@@ -2627,7 +2752,7 @@ const SPACE = [
     ['Callisto',-268,-93,'#7a6f66','m',[],'Reales Objekt'],
     ['Enceladus',-25,-252,'#eef6fa','m',[],'Reales Objekt'],
     ['Triton',-150,365,'#c9d6dc','m',[],'Reales Objekt'],
-    ['ISS',1595,268,'#cfd6dc','s',['Gravity|2013','Astrobrot|2020']],
+    ['ISS',500,-54,'#cfd6dc','s',['Gravity|2013','Astrobrot|2020']],
     ['Tiangong',478,-321,'#cfd6dc','s',['Gravity|2013']],
     ['Hubble',409,-247,'#cfd6dc','s',['Gravity|2013']],
     ['James Webb',302,-154,'#cfd6dc','s',[],'Reales Objekt'],
@@ -2666,11 +2791,11 @@ const SPACE = [
     ['Klowns’ Big Top',374,-188,'#e85a8a','ship',['Killer Klowns from Outer Space|1988']],
     ['Martian Saucers',356,-28,'#9ad0e0','ship',['Mars Attacks!|1996']],
     ['The Great Evil',502,-220,'#3a1a1a','creature',['The Fifth Element|1997']],
-    ['It’s Arrival (Meteor)',1329,-134,'#e0603a','comet',['It Chapter Two|2019']],
+    ['It’s Arrival (Meteor)',497,0,'#e0603a','comet',['It Chapter Two|2019']],
     ['Hermes',-230,225,'#d0d6dc','ship',['The Martian|2015']],
     ['Star Gate',-352,354,'#e0e0ff','w',['2001: A Space Odyssey|1968']],
     ['Mondoshawan Ship',334,90,'#a8a090','ship',['The Fifth Element|1997']],
-    ['Drax’s Space Station',1605,235,'#cfd6dc','s',['Moonraker|1979']],
+    ['Drax’s Space Station',215,111,'#cfd6dc','s',['Moonraker|1979']],
     ['Bird 1',290,-60,'#cfd6dc','ship',['You Only Live Twice|1967']],
     ['Diamond Satellite',299,-188,'#cfd6dc','s',['Diamonds Are Forever|1971']],
     ['Space Station V',400,-120,'#e0e0e0','s',["2001: A Space Odyssey|1968"]],
@@ -3152,7 +3277,7 @@ let spaceView = {s:1, tx:0, ty:0}, spaceBuilt = false;
 function ficItem(key){ const i = key.lastIndexOf('|'); const t = key.slice(0,i), y = +key.slice(i+1); return (FIC_DATA||[]).find(x => x.film===t && x.year===y); }
 function bodyKinds(b){ const k = new Set(); for (const q of b[5]) k.add(SPGAME.has(q) ? 'game' : 'film'); const n = b[6]||''; if (/Spiel/.test(n)) k.add('game'); else if (/Serie/.test(n)) k.add('series'); else if (n) k.add('other'); return k; }
 function bodyVis(b){ const k = bodyKinds(b); return k.has('other') || (k.has('film')&&showFilms) || (k.has('game')&&showGames) || (k.has('series')&&showSeries) || (!k.size); }
-const SPGAME = new Set(["Baldur's Gate 3|2023","Crash Bandicoot 4: It's About Time|2020","Dead Space 3|2013","Mortal Kombat X|2015","Minecraft Dungeons|2020","Mario Kart 8 Deluxe|2017","Returnal|2021","Super Mario Galaxy|2007","Alien: Isolation|2014","Lost Planet 3|2013","Deep Rock Galactic|2020", "LEGO Star Wars: The Complete Saga|2007", "LEGO Star Wars: The Skywalker Saga|2022", "Star Wars: Battlefront|2004", "Super Mario Odyssey|2017"]);
+const SPGAME = new Set(["Baldur's Gate 3|2023","Crash Bandicoot 4: It's About Time|2020","Dead Space 3|2013","Mortal Kombat X|2015","Minecraft Dungeons|2020","Mario Kart 8 Deluxe|2017","Returnal|2021","Super Mario Galaxy|2007","Alien: Isolation|2014","Lost Planet 3|2013","Deep Rock Galactic|2020", "LEGO Star Wars: The Complete Saga|2007", "LEGO Star Wars: The Skywalker Saga|2022", "Star Wars: Battlefront|2004", "Super Mario Odyssey|2017", "Destroy All Humans!|2020", "Saints Row IV|2013"]);
 function spCnt(f){ const g = f.filter(k=>SPGAME.has(k)).length, n = f.length-g; return [n ? n+(n>1?' Filme':' Film') : '', g ? g+(g>1?' Spiele':' Spiel') : ''].filter(Boolean).join(' · '); }
 const ZREAL = new Set(['Voyager 1','ISS','Tiangong','Hubble','James Webb','Apollo 11','Gemini 8','Sputnik 1','Mir','Skylab']);
 const EARTH_ORBIT = new Set(['ISS','Tiangong','Hubble','James Webb','Apollo 11','Gemini 8','Explorer','Axiom','E.T.’s Spaceship','Jean Jacket','Brightburn Pod','Harvester Mothership','The Sphere','Whitespike Ship','Prawn Mothership','Heptapod Shells','The Shimmer','NOMAD',"Clover","Alien Tripods","Signs Spacecraft","Paul’s Spaceship","The Thing’s Spacecraft","Alien Transmitter (They Live)","Death Angels’ Meteor","Crypto’s Mothership","The Others’ Mothership","Rim of the World Mothership","The Colour (Meteorite)","Zinyak’s Mothership","Sputnik 1","Mir","Skylab","Klowns’ Big Top","Martian Saucers","The Great Evil","It’s Arrival (Meteor)","Mondoshawan Ship","Drax’s Space Station","Bird 1","Diamond Satellite","Space Station V","Repair Satellite (Helping Hand)","Lupo Fleet"]);
@@ -3220,8 +3345,14 @@ const DEATHSTAR = r => `<circle r="${r}" fill="#8f98a3"/><circle r="${r}" fill="
 function buildSpace(){
   const svg = $('#fp-space-svg'); if (!svg) return;
   let rnd = 7; const R = () => (rnd = (rnd*16807) % 2147483647) / 2147483647;
+  // extent of all visible bodies: "show everything" and the star field follow the data instead of fixed numbers
+  { let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const S of SPACE) for (const b of S.b){ if (!bodyVis(b)) continue; const x = S.x+b[1], y = S.y+b[2]; if (x<x0) x0=x; if (x>x1) x1=x; if (y<y0) y0=y; if (y>y1) y1=y; }
+    spBox = isFinite(x0) ? [x0, y0, x1, y1] : null; }
+  const SB = spBox || [-900, 30, 3800, 3520], sx0 = SB[0]-420, sw = SB[2]-SB[0]+840, sy0 = SB[1]-260, sh = SB[3]-SB[1]+520;
+  const nStars = Math.round(Math.min(800, Math.max(520, sw*sh/29900)));   // roughly the former density, capped (every star is an SVG node)
   let stars = '';
-  for (let i=0;i<520;i++){ const x=R()*4200-600, y=R()*3700-150, r=R()<.92? R()*1.1+.3 : R()*1.8+1, o=(.25+R()*.75).toFixed(2); stars += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(1)}" fill="#fff" opacity="${o}"/>`; }
+  for (let i=0;i<nStars;i++){ const x=R()*sw+sx0, y=R()*sh+sy0, r=R()<.92? R()*1.1+.3 : R()*1.8+1, o=(.25+R()*.75).toFixed(2); stars += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(1)}" fill="#fff" opacity="${o}"/>`; }
   let defs = '<radialGradient id="plShade" cx=".32" cy=".3" r=".95"><stop offset=".42" stop-color="#000" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient><radialGradient id="plHi" cx=".3" cy=".26" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>', neb = '', out = '', lab = '', zout = '', zlab = '', zn = 0, zbox = null;
   SPACE.forEach((S, si) => {
     if (!S.b.some(bodyVis)) return;
@@ -3271,7 +3402,8 @@ function buildSpace(){
     zlab = `<text class="sp-zt" data-x="${cx}" data-y="${y0-52}" x="${cx}" y="${y0-52}">ERDORBIT &amp; BESUCHER DER ERDE<tspan class="sp-zleg" x="${cx}" dy="1.5em"><tspan class="zr">● REAL</tspan>   <tspan class="zf">● FIKTIV</tspan></tspan></text>` + zlab;
     lab += `<text class="sp-lbl sp-zh" x="${cx}" y="${cy}">Erdorbit · ${zn} Objekte ›</text>`; }
   svg.innerHTML = `<defs>${defs}</defs><g id="sp-g"><g style="pointer-events:none">${stars}${neb}${band}</g>${out}${zone}<g class="sp-labels">${lab}</g><g class="sp-zlab">${zlab}</g></g>`;
-  spaceBuilt = true; fitSpace();
+  const first = !spaceBuilt; spaceBuilt = true;
+  if (first) fitSpace(); else applySpace();   // re-builds (layer toggles) keep the place the user is looking at
 }
 function applySpace(){ const g = $('#sp-g'); if (!g) return; const s = spaceView.s; g.setAttribute('transform', `translate(${spaceView.tx.toFixed(1)} ${spaceView.ty.toFixed(1)}) scale(${s.toFixed(4)})`);
   const L = g.querySelector('.sp-labels'); if (L){ const k = Math.max(.75, Math.min(3, 1/s)); L.style.setProperty('--k', k); }
@@ -3279,7 +3411,7 @@ function applySpace(){ const g = $('#sp-g'); if (!g) return; const s = spaceView
   if (zin){ const f = ZMK/s; g.querySelectorAll('.sp-z').forEach(e => e.setAttribute('transform', `translate(${e.dataset.x} ${e.dataset.y}) scale(${f.toFixed(4)})`));
     const ZL = g.querySelector('.sp-zlab'); ZL.style.setProperty('--k', (1.1/s).toFixed(4));
     ZL.querySelectorAll('.sp-lbl').forEach(e => e.setAttribute('y', (+e.dataset.y + e.dataset.ly*f).toFixed(1))); } }
-let spZone = null;
+let spZone = null, spBox = null;
 function openOrbitList(){
   const S = SPACE.find(x => x.n==='Sonnensystem'); const rows = S.b.filter(b => isZ(S, b) && bodyVis(b));
   openSheet(`<div class="fic-kicker" style="color:#9fd0ff">Sonnensystem</div><h2>Erdorbit &amp; Besucher der Erde</h2><p class="fic-desc">Satelliten, Raumstationen und außerirdische Besucher rund um die Erde.</p>
@@ -3292,13 +3424,13 @@ function openOrbitList(){
 function spZoomZone(){ const el = $('#fp-space'); if (!spZone || !el) return; const w = el.clientWidth, h = el.clientHeight, ns = Math.max(spaceView.s, zoneS());
   spaceView = {s:ns, tx: w/2 - ns*spZone.x, ty: h/2 - ns*spZone.y}; applySpace(); }
 function fitSpace(){ const el = $('#fp-space'); const w = el.clientWidth, h = el.clientHeight; if (!w||!h) return;
-  const x0 = -900, x1 = 3800, y0 = 30, y1 = 3520; const mob = w < 600, s = mob ? h/(y1-y0)*0.98 : Math.min(w/(x1-x0), h/(y1-y0));
+  const B = spBox || [-900, 30, 3800, 3520], x0 = B[0]-110, x1 = B[2]+110, y0 = B[1]-3, y1 = B[3]+120; const mob = w < 600, s = mob ? h/(y1-y0)*0.98 : Math.min(w/(x1-x0), h/(y1-y0));
   spaceView = {s, tx: w/2 - s*(mob ? 820 : (x0+x1)/2), ty: h/2 - s*(y0+y1)/2}; applySpace(); }
 function earthXY(){ const S = SPACE.find(x => x.n==='Sonnensystem'); const b = S && S.b.find(x => x[0]==='Earth'); return b ? [S.x+b[1], S.y+b[2]] : null; }
 let spLeftAt = 0, spInAcc = 1, spInT = 0; var wheelBlock = 0;
 function nearEarth(sx, sy){ const E = earthXY(); if (!E) return false; return Math.hypot(spaceView.s*E[0]+spaceView.tx-sx, spaceView.s*E[1]+spaceView.ty-sy) < 170; }
-function goEarth(){ spInAcc = 1; spLeftAt = performance.now(); wheelBlock = performance.now() + 700; leftAt = performance.now(); closeFicPage(); if (CITY_KEY!=='world') setCity('world'); fitView(); apply(); toast('Weltkarte'); }
-function goSpace(){ wheelBlock = performance.now() + 700; outAcc = 1; try{ ptrs.clear(); }catch(e){} gesture = null; spLeftAt = performance.now(); ficView = 'space'; pendingEarth = true; openFicPage(); }
+function goEarth(){ spInAcc = 1; spLeftAt = performance.now(); wheelBlock = performance.now() + 700; leftAt = performance.now(); closeSheet(); closeFicPage(); if (CITY_KEY!=='world') setCity('world'); fitView(); apply(); toast('Weltkarte'); }
+function goSpace(){ stopAnim(); wheelBlock = performance.now() + 700; outAcc = 1; try{ ptrs.clear(); }catch(e){} gesture = null; spLeftAt = performance.now(); ficView = 'space'; pendingEarth = true; openFicPage(); }
 let pendingEarth = false;
 function earthIntro(){ const el = $('#fp-space'); const E = earthXY(); if (!el || !el.clientWidth || !E) return;
     const w = el.clientWidth, h = el.clientHeight, s0 = 6, s1 = 1.4, a0 = performance.now();
@@ -3312,7 +3444,7 @@ let spaceMoved = false;
   const host = $('#fp-space'); if (!host) return;
   const P = new Map(); let gs = null;
   const rel = e => { const r = host.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top}; };
-  host.addEventListener('pointerdown', e => { if (e.target.closest('.sp-ctrl')) return; host.setPointerCapture(e.pointerId); P.set(e.pointerId, rel(e)); spaceMoved = false;
+  host.addEventListener('pointerdown', e => { if (e.target.closest('.sp-ctrl') || (e.pointerType==='mouse' && e.button!==0)) return; try { host.setPointerCapture(e.pointerId); } catch(_){} P.set(e.pointerId, rel(e)); spaceMoved = false;
     if (P.size===1){ const p = rel(e); gs = {t:'pan', x:p.x, y:p.y, tx:spaceView.tx, ty:spaceView.ty}; }
     else if (P.size===2){ const [a,b] = [...P.values()]; gs = {t:'pinch', d:Math.hypot(a.x-b.x,a.y-b.y), s:spaceView.s, tx:spaceView.tx, ty:spaceView.ty, cx:(a.x+b.x)/2, cy:(a.y+b.y)/2}; spaceMoved = true; } });
   host.addEventListener('pointermove', e => { if (!P.has(e.pointerId) || !gs) return; P.set(e.pointerId, rel(e));
@@ -3325,7 +3457,8 @@ let spaceMoved = false;
   $('#sp-in').onclick = () => spaceZoom(1.5, host.clientWidth/2, host.clientHeight/2);
   $('#sp-out').onclick = () => spaceZoom(1/1.5, host.clientWidth/2, host.clientHeight/2);
   $('#sp-fit').onclick = () => fitSpace();
-  addEventListener('resize', () => { if (ficView==='space' && document.body.classList.contains('fic-open')) fitSpace(); });
+  let spW = innerWidth;
+  addEventListener('resize', () => { if (!(ficView==='space' && document.body.classList.contains('fic-open'))) return; if (Math.abs(innerWidth-spW) > 80){ spW = innerWidth; fitSpace(); } });
 })();
 function spBackBtn(fn){ const bb = document.createElement('button'); bb.className='sheet-back'; bb.setAttribute('aria-label','Zurück'); bb.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>'; bb.onclick = fn; $('#sheet-body').prepend(bb); $('#sheet').classList.add('has-back'); }
 function openSpaceBody(S, b, idxBack){
@@ -3380,7 +3513,7 @@ $('#fp-idx').onclick = () => { if (!spaceBuilt) buildSpace(); openSpaceIdx(); };
 /* ---------- 3D space view (code in sp3d.js, loaded on first use) ---------- */
 let SP3 = null, SP3P = null;
 function ldScript(src){ return new Promise((ok, no) => { const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = no; document.head.appendChild(el); }); }
-function open3D(){ if (SP3) return SP3.open3D(); const host = $('#fp-3d'); host.classList.add('loading');
+function open3D(){ if (SP3) return SP3.open3D(); const host = $('#fp-3d'); host.classList.add('loading'); host.querySelector('.sp3-load').textContent = '3D-Weltall wird geladen …';
   SP3P = SP3P || (window.THREE ? Promise.resolve() : ldScript('vendor/three.min.js')).then(() => ldScript('sp3d.js')).then(() => { SP3 = window.__sp3d({$, ND, SDESC, SPACE, SPGAME, SP_CATS, bodyVis, closeSheet, esc, ficItem, isZ, mapItem, norm, openSpaceBody, setOpener: v => { curOpener = v; }}); });
   SP3P.then(() => { if (ficView === 'space3d') SP3.open3D(); }).catch(() => { SP3P = null; host.classList.remove('loading'); host.querySelector('.sp3-load').textContent = '3D konnte nicht geladen werden.'; host.classList.add('loading'); }); }
 function focus3D(S, b){ if (SP3) SP3.focus3D(S, b); }
